@@ -1,0 +1,57 @@
+# This workflow automates code quality checks using modern best practices.
+# It runs on every push and pull request to the main branch.
+
+name: Code Quality and Linting
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  lint-and-format:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          # Reads the required Python version directly from pyproject.toml
+          python-version-file: "pyproject.toml"
+
+      - name: Install uv and cache dependencies
+        # This is the official and recommended action for setting up uv.
+        # It handles caching automatically for faster runs.
+        uses: astral-sh/setup-uv@v1
+        with:
+          # This key tells the cache to refresh if these files change.
+          cache-key: ${{ runner.os }}-uv-${{ hashFiles('**/pyproject.toml', '**/uv.lock') }}
+
+      - name: Create virtual environment and install dependencies
+        # Create a virtual environment and install the project with dev dependencies
+        run: |
+          uv venv
+          uv pip install -e .[dev]
+
+      - name: Lint with ruff
+        # Checks for code errors, style issues, and potential bugs.
+        run: uv run ruff check .
+
+      - name: Check formatting with ruff
+        # Ensures all code adheres to the project's formatting standards.
+        run: uv run ruff format --check .
+
+      - name: Run security analysis with Bandit
+        # Scans for common security vulnerabilities in the code.
+        run: uv run bandit -c pyproject.toml -r app
+        # Fails the workflow if any high-severity issues are found.
+        continue-on-error: false
+
+      # This is where unit tests would run. Added it as a placeholder
+      # to show where it would fit in a real-world pipeline.
+      - name: Run tests (placeholder)
+        run: echo "No tests configured yet, but they would run here."
+        # In a real project, this command would be: uv run pytest

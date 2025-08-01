@@ -1,0 +1,32 @@
+# A modern, ruff-centric pre-commit configuration.
+
+repos:
+  # === Code Quality & Formatting with Ruff ===
+  # Ruff is an extremely fast linter and formatter. It replaces Black, isort, and Flake8.
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.12.5 # Use the latest version
+    hooks:
+      # Run the linter to catch errors. --fix attempts to auto-correct them.
+      - id: ruff
+        args: [--fix, --exit-non-zero-on-fix]
+      # Run the formatter to ensure consistent style.
+      - id: ruff-format
+
+  # === Basic File Checks ===
+  # These hooks catch common issues with various file types.
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+
+  # === Security Analysis with Bandit (Optional but Recommended) ===
+  # Bandit is a tool designed to find common security issues in Python code.
+  - repo: https://github.com/PyCQA/bandit
+    rev: 1.8.6
+    hooks:
+      - id: bandit
+        args: ["-c", "pyproject.toml"]
+        additional_dependencies: ["bandit[toml]"]

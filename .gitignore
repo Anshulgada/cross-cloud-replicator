@@ -1,0 +1,19 @@
+# --- Python ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.ruff_cache
+
+# --- Virtual Environments ---
+.venv/
+
+# --- Environment & Secret Files ---
+.env
+.env.local
+gcp-credentials.json
+
+# --- IDE & Editor Folders ---
+.idea/
+.vscode/
+*.swp
